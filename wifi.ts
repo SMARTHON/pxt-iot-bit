@@ -722,9 +722,24 @@ namespace smarthonIoTBit {
     //%subcategory="LLM"
     //%blockId=smarthon_iot_bit_connect_to_XiaoZhi
     //% block="connect to XiaoZhi"
-    //% weight=114 group="XiaoZhi"
+    //% weight=113 group="XiaoZhi"
     export function connectXiaoZhi() :void {
         let command = "(AT+connectToXiaoZhi)";
+        serial.writeLine(command);
+    }
+
+    /**
+     * Set XiaoZhi speaker volume (0-100)
+     * @param volume value to write to the volume between 0 and 100, eg: 100
+     */
+    //%subcategory="LLM"
+    //%blockId=smarthon_iot_bit_cset_XiaoZhi_volume
+    //% block="set XiaoZhi volume %volume"
+    //% volume.min=0 volume.max=100 volume.defl=100
+    //% weight=112 group="XiaoZhi"
+    export function setXiaoZhivolume(volume: number): void {
+        let clampedVol = Math.round(Math.constrain(volume, 0, 100));
+        let command = "(AT+setvolXiaoZhi?vol=" + clampedVol + ")";
         serial.writeLine(command);
     }
 
