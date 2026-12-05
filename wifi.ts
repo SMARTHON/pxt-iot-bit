@@ -616,7 +616,7 @@ namespace smarthonIoTBit {
     //% weight=123 group="Blynk"
     //% expandableArgumentMode="enabled"
     export function sendBlynk(key: string, v0: number = null, v1: number = null, v2: number = null, v3: number = null, v4: number = null, v5: number = null, v6: number = null, v7: number = null): void {
-        let command = "(AT+blynk?key=";
+        let command = "(AT+blynkAPI?key=";
         if (key == "") { return }
         else { command = command + key }
         if (v0 != null) { command = command + "&v0=" + v0 }
@@ -648,6 +648,7 @@ namespace smarthonIoTBit {
     //% blockId=smarthon_iot_bit_send_blynk_value
     //% block="send Blynk V0 value%v0||V1 value%v1|V2 value%v2|V3 value%v3|V4 value%v4|V5 value%v5|V6 value%v6|V7 value%v7|"
     //% weight=119 group="Blynk"
+    //% blockHidden=true
     export function sendBlynkValue(v0: number = null, v1: number = null, v2: number = null, v3: number = null, v4: number = null, v5: number = null, v6: number = null, v7: number = null): void {
         let command = "(AT+blynkValue?";
         if (v0 != null) { command = command + "v0=" + v0 }
