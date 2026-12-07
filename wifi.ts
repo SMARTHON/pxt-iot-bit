@@ -55,9 +55,11 @@ namespace smarthonIoTBit {
     let otaFinished: () => void = null;
     let otaFailed: (message: string) => void = null;
     let readXiaoZhiAI: (message: string, activation: string) => void = null;
-    let xiaozhiConnected: (connect:string) => void = null;
+    let xiaozhiConnected: (connect: string) => void = null;
     let xiaozhiDisconnect: (connect: string) => void = null;
     let xiaozhisended: (connect: string) => void = null;
+    let blynkConnected: (connect: string) => void = null;
+    let blynkDisconnected: (connect: string) => void = null;
 
     export enum HttpMethod {
         //% block="GET"
@@ -401,22 +403,22 @@ namespace smarthonIoTBit {
                     }
 
                 }
-                else if (label == "12") { //W12
+                else if (label == "12") { //W12 XiaoZhi Connection
                     let response = tempCmd.slice(1).trim().split(' ');
                     let status = response[1];
                     let activation = response[2];
                     if (readXiaoZhiAI != null && status == "0") {
                         let message = response.slice(2).join(' ');
-                        readXiaoZhiAI(message,activation);
+                        readXiaoZhiAI(message, activation);
                     }
                     else if (response[1] == "1") {
                         if (readXiaoZhiAI != null && response[2] != null) {
 
-                        }    
+                        }
                     }
                     else if (response[1] == "2") {
-                        if (response[2] == "1"){
-                         xiaozhiConnected("No WiFi");
+                        if (response[2] == "1") {
+                            xiaozhiConnected("No WiFi");
                         }
                         else if (response[2] == "2") {
                             xiaozhiDisconnect("No Connection");
@@ -425,7 +427,7 @@ namespace smarthonIoTBit {
                             xiaozhiConnected("Connected to XiaoZhi");
                         }
                     }
-                    else if (response[1] == "3"){
+                    else if (response[1] == "3") {
                         let message = response.slice(2).join(' ');
                         readXiaoZhiAI(response[1], message);
                     }
@@ -438,6 +440,41 @@ namespace smarthonIoTBit {
                         }
                         else if (response[2] == "2") {
                             xiaozhiConnected("Start Recording");
+                        }
+                    }
+                }
+                else if (label == "13") { // W13 Blynk Connection
+                    let response = tempCmd.slice(1).trim().split(' ');
+                    let status = response[1];
+                    let subCode = response[2];
+
+                    if (status == "0") {
+                        // W13 0 0 -> Connected
+                        if (subCode == "0") {
+                            if (blynkConnected != null) {
+                                blynkConnected("Blynk Connected");
+                            }
+                        }
+                    }
+                    else if (status == "1") {
+                        // W13 1 0 -> Connecting / W13 1 1 -> Disconnected
+                        if (subCode == "0") {
+                            if (blynkDisconnected != null) {
+                                blynkDisconnected("Blynk Connecting");
+                            }
+                        }
+                        else if (subCode == "1") {
+                            if (blynkDisconnected != null) {
+                                blynkDisconnected("Blynk Disconnected");
+                            }
+                        }
+                    }
+                    else if (status == "2") {
+                        // W13 2 0 -> No Token
+                        if (subCode == "0") {
+                            if (blynkDisconnected != null) {
+                                blynkDisconnected("Blynk No Token");
+                            }
                         }
                     }
                 }
@@ -610,6 +647,8 @@ namespace smarthonIoTBit {
         iftttConn = handler;
     }
 
+    //==========================Blynk function==============================
+
     //%subcategory="IoT Services"
     //% blockId=smarthon_iot_bit_send_blynk
     //% block="send Blynk token* %key|V0 value%v0||V1 value%v1|V2 value%v2|V3 value%v3|V4 value%v4|V5 value%v5|V6 value%v6|V7 value%v7|"
@@ -634,12 +673,12 @@ namespace smarthonIoTBit {
 
     //%subcategory="IoT Services"
     //% blockId=smarthon_iot_bit_MQTT_blynk
-    //% block="using MQTT connect to Blynk || name %name | authToken %authToken | templateID %templateID | "
+    //% block="using MQTT connect to Blynk authToken %authToken | templateID %templateID | "
     //% weight=120 group="Blynk"
-    export function connMQTTBlynk(name: string, authToken: string, templateID:string): void {
-        let command = "(AT+blynk?name=";
-        if (name == "" || authToken == "" || templateID == "") { return }
-        else { command = command + name + "&" + "authToken=" + authToken + "&" + "templateID=" + templateID}
+    export function connMQTTBlynk(authToken: string, templateID: string): void {
+        let command = "(AT+blynk?name=LuaESP32";
+        if (authToken == "" || templateID == "") { return }
+        else { command = command + "&" + "authToken=" + authToken + "&" + "templateID=" + templateID }
         command = command + ")"
         serial.writeLine(command);
     }
@@ -695,6 +734,26 @@ namespace smarthonIoTBit {
         blynkReadConn = handler;
     }
 
+    //%subcategory="IoT Services"
+    //%blockId=smarthon_iot_bit_Blynk_connected
+    //%block="on Blynk read"
+    //% weight=112 group="Blynk"
+    //% block="on Blynk connected"
+    //% draggableParameters=reporter
+    export function onBlynkConnected(handler: (connected: string) => void): void{
+        blynkConnected = handler;
+    }
+
+    //%subcategory="IoT Services"
+    //%blockId=smarthon_iot_bit_Blynk_disconnected
+    //%block="on Blynk Disconnected"
+    //% weight=110 group="Blynk"
+    //% block="on Blynk disconnected"
+    //% draggableParameters=reporter
+    export function onBlynkDisconnected(handler: (disconnected: string) => void): void {
+        blynkDisconnected = handler;
+    }
+
     // -------------- LLM function ------------------
     //%subcategory="LLM"
     //%blockId=smarthon_iot_bit_text_LLM
@@ -724,7 +783,7 @@ namespace smarthonIoTBit {
     //%blockId=smarthon_iot_bit_connect_to_XiaoZhi
     //% block="connect to XiaoZhi"
     //% weight=113 group="XiaoZhi"
-    export function connectXiaoZhi() :void {
+    export function connectXiaoZhi(): void {
         let command = "(AT+connectToXiaoZhi)";
         serial.writeLine(command);
     }
