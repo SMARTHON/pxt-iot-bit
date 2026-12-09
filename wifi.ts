@@ -740,7 +740,7 @@ namespace smarthonIoTBit {
     //% weight=112 group="Blynk"
     //% block="on Blynk connected"
     //% draggableParameters=reporter
-    export function onBlynkConnected(handler: (connected: string) => void): void{
+    export function onBlynkConnected(handler: (connected: string) => void): void {
         blynkConnected = handler;
     }
 
@@ -800,6 +800,15 @@ namespace smarthonIoTBit {
     export function setXiaoZhivolume(volume: number): void {
         let clampedVol = Math.round(Math.constrain(volume, 0, 100));
         let command = "(AT+setvolXiaoZhi?vol=" + clampedVol + ")";
+        serial.writeLine(command);
+    }
+
+    //%subcategory="LLM"
+    //%blockId=smarthon_iot_bit_mcp_text_XiaoZhi
+    //% block="control with wording from XiaoZhi %control"
+    //% weight=111 group="XiaoZhi"
+    export function mcpTextXiaoZhi(control: string): void {
+        let command = "(AT+xz_words?words=" + control + ")";
         serial.writeLine(command);
     }
 
