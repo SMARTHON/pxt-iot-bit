@@ -58,6 +58,7 @@ namespace smarthonIoTBit {
     let xiaozhiConnected: (connect: string) => void = null;
     let xiaozhiDisconnect: (connect: string) => void = null;
     let xiaozhisended: (connect: string) => void = null;
+    let xiaozhicontrol: (message: string, control: string) => void = null;
     let blynkConnected: (connect: string) => void = null;
     let blynkDisconnected: (connect: string) => void = null;
 
@@ -442,6 +443,15 @@ namespace smarthonIoTBit {
                             xiaozhiConnected("Start Recording");
                         }
                     }
+                    else if (response[1] == "5" ) {
+                        let control = response[2];
+                        if (control == "1") {
+                            xiaozhicontrol(response[1],"Read ERROR");
+                        }
+                        else{
+                            xiaozhicontrol(response[1],control);
+                        }
+                    }
                 }
                 else if (label == "13") { // W13 Blynk Connection
                     let response = tempCmd.slice(1).trim().split(' ');
@@ -810,6 +820,17 @@ namespace smarthonIoTBit {
     export function mcpTextXiaoZhi(control: string): void {
         let command = "(AT+xz_words?words=" + control + ")";
         serial.writeLine(command);
+        basic.pause(100);
+        serial.writeLine("(AT+connectToXiaoZhi)");
+    }
+
+    //%subcategory="LLM"
+    //%blockId=smarthon_iot_bit_mcp_XiaoZhi_data
+    //% block="sent data to XiaoZhi %data"
+    //% weight=110 group="XiaoZhi"
+    export function mcpTXiaoZhidata(data: string): void {
+        let command = "(AT+xz_sensor?" + data + ")";
+        serial.writeLine(command);
     }
 
     //%subcategory="LLM"
@@ -848,6 +869,14 @@ namespace smarthonIoTBit {
         xiaozhisended = handler;
     }
 
+    //%subcategory="LLM"
+    //%blockId=smarthon_iot_bit_XIAOZHI_AI_control
+    //%block="on XiaoZhi control"
+    //% weight=100 group="XiaoZhi"
+    //% draggableParameters=reporter
+    export function readxiaozhicontrol(handler: (response: string, control: string) => void): void {
+        xiaozhicontrol = handler;
+    }
     // -------------- 4. Others ----------------
 
 
