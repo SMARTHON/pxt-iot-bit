@@ -443,13 +443,13 @@ namespace smarthonIoTBit {
                             xiaozhiConnected("Start Recording");
                         }
                     }
-                    else if (response[1] == "5" ) {
+                    else if (response[1] == "5") {
                         let control = response[2];
                         if (control == "1") {
-                            xiaozhicontrol(response[1],"Read ERROR");
+                            xiaozhicontrol(response[1], "Read ERROR");
                         }
-                        else{
-                            xiaozhicontrol(response[1],control);
+                        else {
+                            xiaozhicontrol(response[1], control);
                         }
                     }
                 }
@@ -768,7 +768,7 @@ namespace smarthonIoTBit {
     //%subcategory="LLM"
     //%blockId=smarthon_iot_bit_text_LLM
     //% block="text to LLM LLM_name* %LLM_name key %api_key text %text"
-    //% weight=116 group="LLM"
+    //% weight=120 group="LLM"
     export function callLLM(LLM_name: string, api_key: string, text: string): void {
         let command = "(AT+llm?model="
         if (api_key == "" || LLM_name == "") { return }
@@ -777,24 +777,16 @@ namespace smarthonIoTBit {
         serial.writeLine(command);
     }
 
+    // -------------- XiaoZhi function ------------------
     //%subcategory="LLM"
     //%blockId=smarthon_iot_bit_text_XiaoZhi
     //% block="text to XiaoZhi AI* text %text"
-    //% weight=114 group="XiaoZhi"
+    //% weight=118 group="Configuration"
     export function callXiaoZhi(text: string): void {
         let command = "(AT+XiaoZhi?text="
         if (text == "") { return }
         else { command = command + text + ")" }
         //(AT + llm ? model = bigmodel & key= asasdsad & text=asdsadsad)
-        serial.writeLine(command);
-    }
-
-    //%subcategory="LLM"
-    //%blockId=smarthon_iot_bit_connect_to_XiaoZhi
-    //% block="connect to XiaoZhi"
-    //% weight=113 group="XiaoZhi"
-    export function connectXiaoZhi(): void {
-        let command = "(AT+connectToXiaoZhi)";
         serial.writeLine(command);
     }
 
@@ -806,19 +798,77 @@ namespace smarthonIoTBit {
     //%blockId=smarthon_iot_bit_cset_XiaoZhi_volume
     //% block="set XiaoZhi volume %volume"
     //% volume.min=0 volume.max=100 volume.defl=100
-    //% weight=112 group="XiaoZhi"
+    //% weight=116 group="Configuration"
     export function setXiaoZhivolume(volume: number): void {
         let clampedVol = Math.round(Math.constrain(volume, 0, 100));
         let command = "(AT+setvolXiaoZhi?vol=" + clampedVol + ")";
         serial.writeLine(command);
     }
 
+
     //%subcategory="LLM"
-    //%blockId=smarthon_iot_bit_mcp_text_XiaoZhi
-    //% block="control with wording from XiaoZhi %control"
-    //% weight=111 group="XiaoZhi"
-    export function mcpTextXiaoZhi(control: string): void {
-        let command = "(AT+xz_words?words=" + control + ")";
+    //%blockId=smarthon_iot_bit_connect_to_XiaoZhi
+    //% block="connect to XiaoZhi"
+    //% weight=114 group="Connection"
+    export function connectXiaoZhi(): void {
+        let command = "(AT+connectToXiaoZhi)";
+        serial.writeLine(command);
+    }
+
+    //%subcategory="LLM"
+    //%blockId=smarthon_iot_bit_XIAOZHI_AI_connected
+    //%block="on XiaoZhi connected"
+    //% weight=112 group="Connection"
+    //% draggableParameters=reporter
+    export function readXiaoZhiAiconnected(handler: (connected: string) => void): void {
+        xiaozhiConnected = handler;
+    }
+
+    //%subcategory="LLM"
+    //%blockId=smarthon_iot_bit_XIAOZHI_AI_Disconnect
+    //%block="on XiaoZhi disconnect"
+    //% weight=110 group="Connection"
+    //% draggableParameters=reporter
+    export function readXiaoZhiAiDisconnect(handler: (status: string) => void): void {
+        xiaozhiDisconnect = handler;
+    }
+
+    //%subcategory="LLM"
+    //%blockId=smarthon_iot_bit_XIAOZHI_AI_sended
+    //%block="on XiaoZhi sent"
+    //% weight=108 group="Connection"
+    //% draggableParameters=reporter
+    export function readXiaoZhiAisended(handler: (status: string) => void): void {
+        xiaozhisended = handler;
+    }
+
+    //%subcategory="LLM"
+    //%blockId=smarthon_iot_bit_XIAOZHI_AI_Read
+    //%block="on XiaoZhi response"
+    //% weight=106 group="Connection"
+    //% draggableParameters=reporter
+    export function readXiaoZhiAiRead(handler: (response: string, activation: string) => void): void {
+        readXiaoZhiAI = handler;
+    }
+
+
+    //% subcategory="LLM"
+    //% blockId=smarthon_iot_bit_mcp_text_XiaoZhi
+    //% block="control with wording from XiaoZhi %control|| %control2 %control3 %control4 %control5 %control6 %control7"
+    //% expandableArgumentMode="enabled"
+    //% weight=104 group="MCP"
+    export function mcpTextXiaoZhi(
+        control: string,
+        control2?: string,
+        control3?: string,
+        control4?: string,
+        control5?: string,
+        control6?: string,
+        control7?: string
+    ): void {
+        let wordsList = [control, control2, control3, control4, control5, control6, control7]
+            .filter(item => item != null && item !== "");
+        let command = "(AT+xz_words?words=" + wordsList.join(",") + ")";
         serial.writeLine(command);
         basic.pause(100);
         serial.writeLine("(AT+connectToXiaoZhi)");
@@ -827,54 +877,20 @@ namespace smarthonIoTBit {
     //%subcategory="LLM"
     //%blockId=smarthon_iot_bit_mcp_XiaoZhi_data
     //% block="sent data to XiaoZhi %data"
-    //% weight=110 group="XiaoZhi"
+    //% weight=102 group="MCP"
     export function mcpTXiaoZhidata(data: string): void {
         let command = "(AT+xz_sensor?" + data + ")";
         serial.writeLine(command);
     }
 
-    //%subcategory="LLM"
-    //%blockId=smarthon_iot_bit_XIAOZHI_AI_Read
-    //%block="on XiaoZhi response"
-    //% weight=110 group="XiaoZhi"
-    //% draggableParameters=reporter
-    export function readXiaoZhiAiRead(handler: (response: string, activation: string) => void): void {
-        readXiaoZhiAI = handler;
-    }
 
-    //%subcategory="LLM"
-    //%blockId=smarthon_iot_bit_XIAOZHI_AI_connected
-    //%block="on XiaoZhi connected"
-    //% weight=106 group="XiaoZhi"
-    //% draggableParameters=reporter
-    export function readXiaoZhiAiconnected(handler: (connected: string) => void): void {
-        xiaozhiConnected = handler;
-    }
-
-    //%subcategory="LLM"
-    //%blockId=smarthon_iot_bit_XIAOZHI_AI_Disconnect
-    //%block="on XiaoZhi Disconnect"
-    //% weight=104 group="XiaoZhi"
-    //% draggableParameters=reporter
-    export function readXiaoZhiAiDisconnect(handler: (connected: string) => void): void {
-        xiaozhiDisconnect = handler;
-    }
-
-    //%subcategory="LLM"
-    //%blockId=smarthon_iot_bit_XIAOZHI_AI_sended
-    //%block="on XiaoZhi sended"
-    //% weight=102 group="XiaoZhi"
-    //% draggableParameters=reporter
-    export function readXiaoZhiAisended(handler: (sended: string) => void): void {
-        xiaozhisended = handler;
-    }
 
     //%subcategory="LLM"
     //%blockId=smarthon_iot_bit_XIAOZHI_AI_control
     //%block="on XiaoZhi control"
-    //% weight=100 group="XiaoZhi"
+    //% weight=100 group="MCP"
     //% draggableParameters=reporter
-    export function readxiaozhicontrol(handler: (response: string, control: string) => void): void {
+    export function readxiaozhicontrol(handler: (status: string, control: string) => void): void {
         xiaozhicontrol = handler;
     }
     // -------------- 4. Others ----------------
