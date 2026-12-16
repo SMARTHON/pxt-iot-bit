@@ -55,12 +55,12 @@ namespace smarthonIoTBit {
     let otaFinished: () => void = null;
     let otaFailed: (message: string) => void = null;
     let readXiaoZhiAI: (message: string, activation: string) => void = null;
-    let xiaozhiConnected: (connect: string) => void = null;
-    let xiaozhiDisconnect: (connect: string) => void = null;
-    let xiaozhisended: (connect: string) => void = null;
+    let xiaozhiConnected: (status: string) => void = null;
+    let xiaozhiDisconnect: (status: string) => void = null;
+    let xiaozhisended: (status: string) => void = null;
     let xiaozhicontrol: (message: string, control: string) => void = null;
-    let blynkConnected: (connect: string) => void = null;
-    let blynkDisconnected: (connect: string) => void = null;
+    let blynkConnected: (status: string) => void = null;
+    let blynkDisconnected: (status: string) => void = null;
 
     export enum HttpMethod {
         //% block="GET"
@@ -820,7 +820,7 @@ namespace smarthonIoTBit {
     //%block="on XiaoZhi connected"
     //% weight=112 group="Connection"
     //% draggableParameters=reporter
-    export function readXiaoZhiAiRead(handler: (response: string, activation: string) => void): void {
+    export function readXiaoZhiAiRead(handler: (status: string, activation: string) => void): void {
         readXiaoZhiAI = handler;
     }
     
@@ -835,7 +835,7 @@ namespace smarthonIoTBit {
 
     //%subcategory="LLM"
     //%blockId=smarthon_iot_bit_XIAOZHI_AI_Disconnect
-    //%block="on XiaoZhi disconnect"
+    //%block="on XiaoZhi disconnected"
     //% weight=110 group="Connection"
     //% draggableParameters=reporter
     export function readXiaoZhiAiDisconnect(handler: (status: string) => void): void {
