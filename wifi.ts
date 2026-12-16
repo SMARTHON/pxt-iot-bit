@@ -820,6 +820,15 @@ namespace smarthonIoTBit {
     //%block="on XiaoZhi connected"
     //% weight=112 group="Connection"
     //% draggableParameters=reporter
+    export function readXiaoZhiAiRead(handler: (response: string, activation: string) => void): void {
+        readXiaoZhiAI = handler;
+    }
+    
+    //%subcategory="LLM"
+    //%blockId=smarthon_iot_bit_XIAOZHI_AI_Read
+    //%block="on XiaoZhi response"
+    //% weight=106 group="Connection"
+    //% draggableParameters=reporter
     export function readXiaoZhiAiconnected(handler: (connected: string) => void): void {
         xiaozhiConnected = handler;
     }
@@ -840,15 +849,6 @@ namespace smarthonIoTBit {
     //% draggableParameters=reporter
     export function readXiaoZhiAisended(handler: (status: string) => void): void {
         xiaozhisended = handler;
-    }
-
-    //%subcategory="LLM"
-    //%blockId=smarthon_iot_bit_XIAOZHI_AI_Read
-    //%block="on XiaoZhi response"
-    //% weight=106 group="Connection"
-    //% draggableParameters=reporter
-    export function readXiaoZhiAiRead(handler: (response: string, activation: string) => void): void {
-        readXiaoZhiAI = handler;
     }
 
 
